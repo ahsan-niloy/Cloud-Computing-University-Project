@@ -24,14 +24,22 @@
         "ec2:RunInstances"
       ],
       "Resource": "*",
-      "Condition": { "StringEquals": { "aws:RequestedRegion": "ca-central-1" } }
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ca-central-1"
+        }
+      }
     },
     {
       "Sid": "LoadBalancingAutoScalingDatabaseInHomeRegion",
       "Effect": "Allow",
       "Action": ["elasticloadbalancing:*", "autoscaling:*", "rds:*"],
       "Resource": "*",
-      "Condition": { "StringEquals": { "aws:RequestedRegion": "ca-central-1" } }
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ca-central-1"
+        }
+      }
     },
     {
       "Sid": "TargetTrackingAlarms",
@@ -42,7 +50,11 @@
     {
       "Sid": "RdsManagedMasterSecretOnly",
       "Effect": "Allow",
-      "Action": ["secretsmanager:CreateSecret", "secretsmanager:TagResource", "secretsmanager:RotateSecret"],
+      "Action": [
+        "secretsmanager:CreateSecret",
+        "secretsmanager:TagResource",
+        "secretsmanager:RotateSecret"
+      ],
       "Resource": "arn:aws:secretsmanager:ca-central-1:832866945974:secret:rds!*"
     },
     {
@@ -51,14 +63,23 @@
       "Action": "kms:CreateGrant",
       "Resource": "arn:aws:kms:ca-central-1:832866945974:key/cb3b2184-f03c-455f-8df8-c78fa61192ef",
       "Condition": {
-        "StringEquals": { "kms:ViaService": "rds.ca-central-1.amazonaws.com" },
-        "Bool": { "kms:GrantIsForAWSResource": "true" }
+        "StringEquals": {
+          "kms:ViaService": "rds.ca-central-1.amazonaws.com"
+        },
+        "Bool": {
+          "kms:GrantIsForAWSResource": "true"
+        }
       }
     },
     {
       "Sid": "AuraAppParameters",
       "Effect": "Allow",
-      "Action": ["ssm:PutParameter", "ssm:DeleteParameter", "ssm:AddTagsToResource", "ssm:RemoveTagsFromResource"],
+      "Action": [
+        "ssm:PutParameter",
+        "ssm:DeleteParameter",
+        "ssm:AddTagsToResource",
+        "ssm:RemoveTagsFromResource"
+      ],
       "Resource": "arn:aws:ssm:ca-central-1:832866945974:parameter/aura/*"
     },
     {
@@ -98,7 +119,11 @@
       "Effect": "Allow",
       "Action": "iam:PassRole",
       "Resource": "arn:aws:iam::832866945974:role/aura-ledger-ec2-role",
-      "Condition": { "StringEquals": { "iam:PassedToService": "ec2.amazonaws.com" } }
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "ec2.amazonaws.com"
+        }
+      }
     },
     {
       "Sid": "ListStateBucket",
@@ -117,6 +142,117 @@
       "Effect": "Allow",
       "Action": "s3:DeleteObject",
       "Resource": "arn:aws:s3:::aura-tfstate-ak-seng4620-x7k2/*.tflock"
+    },
+    {
+      "Sid": "AuditLambdaFunction",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration",
+        "lambda:DeleteFunction",
+        "lambda:AddPermission",
+        "lambda:RemovePermission",
+        "lambda:TagResource",
+        "lambda:UntagResource"
+      ],
+      "Resource": "arn:aws:lambda:ca-central-1:832866945974:function:aura-audit-*"
+    },
+    {
+      "Sid": "AuditRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:UpdateRole",
+        "iam:UpdateRoleDescription",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:TagRole",
+        "iam:UntagRole",
+        "iam:UpdateAssumeRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::832866945974:role/aura-audit-*"
+    },
+    {
+      "Sid": "PassAuditRolesToLambdaAndSchedulerOnly",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::832866945974:role/aura-audit-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": [
+            "lambda.amazonaws.com",
+            "scheduler.amazonaws.com"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "AuditAlertTopic",
+      "Effect": "Allow",
+      "Action": [
+        "sns:CreateTopic",
+        "sns:DeleteTopic",
+        "sns:SetTopicAttributes",
+        "sns:Subscribe",
+        "sns:Unsubscribe",
+        "sns:TagResource"
+      ],
+      "Resource": [
+        "arn:aws:sns:ca-central-1:832866945974:aura-compliance-alerts",
+        "arn:aws:sns:ca-central-1:832866945974:aura-compliance-alerts:*"
+      ]
+    },
+    {
+      "Sid": "AuditSchedule",
+      "Effect": "Allow",
+      "Action": [
+        "scheduler:CreateSchedule",
+        "scheduler:UpdateSchedule",
+        "scheduler:DeleteSchedule"
+      ],
+      "Resource": "arn:aws:scheduler:ca-central-1:832866945974:schedule/default/aura-audit-*"
+    },
+    {
+      "Sid": "AuditLogGroup",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:TagResource"
+      ],
+      "Resource": "arn:aws:logs:ca-central-1:832866945974:log-group:/aws/lambda/aura-audit-*"
+    },
+    {
+      "Sid": "AuditEmailIdentities",
+      "Effect": "Allow",
+      "Action": [
+        "ses:CreateEmailIdentity",
+        "ses:DeleteEmailIdentity",
+        "ses:TagResource"
+      ],
+      "Resource": "arn:aws:ses:ca-central-1:832866945974:identity/*"
+    },
+    {
+      "Sid": "AuditErrorAlarm",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:TagResource"
+      ],
+      "Resource": "arn:aws:cloudwatch:ca-central-1:832866945974:alarm:aura-audit-*"
+    },
+    {
+      "Sid": "AuditSecretResourcePolicy",
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:PutResourcePolicy",
+        "secretsmanager:DeleteResourcePolicy"
+      ],
+      "Resource": "arn:aws:secretsmanager:ca-central-1:832866945974:secret:aura/prod/audit-reader-*"
     },
     {
       "Sid": "NeverReadComplianceRecords",

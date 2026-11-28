@@ -109,6 +109,7 @@ check() {
 IN_REGION=(--context-entries "ContextKeyName=aws:RequestedRegion,ContextKeyValues=ca-central-1,ContextKeyType=string")
 OUT_REGION=(--context-entries "ContextKeyName=aws:RequestedRegion,ContextKeyValues=us-east-1,ContextKeyType=string")
 TO_EC2=(--context-entries "ContextKeyName=iam:PassedToService,ContextKeyValues=ec2.amazonaws.com,ContextKeyType=string")
+TO_LAMBDA=(--context-entries "ContextKeyName=iam:PassedToService,ContextKeyValues=lambda.amazonaws.com,ContextKeyType=string")
 STATE="arn:aws:s3:::${BUCKET}/prod/terraform.tfstate"
 COMPLIANCE_OBJ="arn:aws:s3:::aura-compliance-ak-seng4620-x7k2/test-object"
 P="arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter"
@@ -128,5 +129,12 @@ check aura-github-apply ssm:PutParameter "${P}/other/test"           implicitDen
 check aura-github-apply iam:PassRole     "${R}/aura-ledger-ec2-role" allowed      "${TO_EC2[@]}"
 check aura-github-apply iam:PassRole     "${R}/aura-github-apply"    implicitDeny "${TO_EC2[@]}"
 check aura-github-apply iam:DeleteRole   "${R}/aura-ledger-ec2-role" implicitDeny
+
+check aura-github-apply iam:PassRole          "${R}/aura-audit-lambda-role"   allowed      "${TO_LAMBDA[@]}"
+check aura-github-apply iam:PassRole          "${R}/aura-audit-lambda-role"   implicitDeny "${TO_EC2[@]}"
+check aura-github-apply iam:CreateRole        "${R}/aura-audit-lambda-role"   allowed
+check aura-github-apply iam:CreateRole        "${R}/admin-test"               implicitDeny
+check aura-github-apply lambda:CreateFunction "arn:aws:lambda:${REGION}:${ACCOUNT_ID}:function:aura-audit-report" allowed
+check aura-github-apply lambda:CreateFunction "arn:aws:lambda:${REGION}:${ACCOUNT_ID}:function:other"             implicitDeny
 
 echo "Bootstrap complete."
