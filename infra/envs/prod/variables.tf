@@ -17,3 +17,13 @@ variable "subnets" {
     tier       = string
   }))
 }
+
+variable "ses_sender" {
+  description = "Verified SES sender email address for AML audit reports (provided via TF_VAR_ses_sender)"
+  type        = string
+}
+
+variable "compliance_email" {
+  description = "Compliance recipient email address for SNS alerts and SES audit reports (provided via TF_VAR_compliance_email)"
+  type        = string
+}

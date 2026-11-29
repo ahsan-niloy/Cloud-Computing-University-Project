@@ -21,3 +21,14 @@ module "app" {
   db_sg_id           = module.database.db_sg_id
   db_endpoint        = module.database.db_endpoint
 }
+
+module "audit" {
+  source = "../../modules/audit"
+
+  vpc_id             = module.network.vpc_id
+  private_subnet_ids = module.network.private_subnet_ids
+  db_sg_id           = module.database.db_sg_id
+  db_endpoint        = module.database.db_endpoint
+  ses_sender         = var.ses_sender
+  compliance_email   = var.compliance_email
+}
