@@ -17,9 +17,10 @@ on:
     branches: [main]
   push:
     branches: [main]
-    # Only infrastructure changes trigger an apply; docs-only commits do not.
+    # Only infrastructure or Lambda changes trigger an apply; docs-only commits do not.
     paths:
       - "infra/**"
+      - "lambda/**"
       - ".github/workflows/terraform.yml"
 
 permissions:
@@ -36,6 +37,8 @@ env:
   AWS_REGION: ca-central-1
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
+  TF_VAR_ses_sender: ${{ vars.SES_SENDER }}
+  TF_VAR_compliance_email: ${{ vars.COMPLIANCE_EMAIL }}
 
 jobs:
   plan:
@@ -49,6 +52,17 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v4
+
+      - name: Set up Python (matches Lambda runtime)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build audit Lambda package
+        working-directory: .
+        run: |
+          pip install --no-compile -r lambda/audit_report/requirements.txt -t build/audit_report
+          cp lambda/audit_report/handler.py lambda/audit_report/global-bundle.pem build/audit_report/
 
       - name: Install Terraform
         uses: hashicorp/setup-terraform@v3
@@ -96,6 +110,17 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v4
+
+      - name: Set up Python (matches Lambda runtime)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build audit Lambda package
+        working-directory: .
+        run: |
+          pip install --no-compile -r lambda/audit_report/requirements.txt -t build/audit_report
+          cp lambda/audit_report/handler.py lambda/audit_report/global-bundle.pem build/audit_report/
 
       - name: Install Terraform
         uses: hashicorp/setup-terraform@v3

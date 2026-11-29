@@ -17,3 +17,9 @@ override.tf.json
 # Archives used to move files to and from CloudShell
 *.zip
 *.tar.gz
+
+
+# Python and Lambda build output
+__pycache__/
+*.pyc
+build/
