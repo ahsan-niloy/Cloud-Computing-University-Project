@@ -44,6 +44,7 @@ resource "aws_vpc" "this" {
   tags = {
     Name       = "${var.name_prefix}-vpc"
     CostCenter = "aura-platform"
+    Demo       = "phase8-walkthrough"
   }
 }
 
